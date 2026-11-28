@@ -1,0 +1,57 @@
+{
+  "total_count": 4,
+  "items": [
+    {
+      "number": 22249,
+      "title": "Fix save_last=\"link\" losing last.ckpt when the process dies while rel\u2026",
+      "html_url": "https://github.com/Lightning-AI/pytorch-lightning/pull/22249",
+      "repository_url": "https://api.github.com/repos/Lightning-AI/pytorch-lightning",
+      "state": "open",
+      "draft": false,
+      "created_at": "2026-11-28T09:37:45Z",
+      "closed_at": null,
+      "pull_request": {
+        "merged_at": null
+      }
+    },
+    {
+      "number": 315,
+      "title": "Initial commit (dummy)",
+      "html_url": "https://github.com/gpsaggese/tutorials/pull/315",
+      "repository_url": "https://api.github.com/repos/gpsaggese/tutorials",
+      "state": "closed",
+      "draft": false,
+      "created_at": "2025-04-29T17:43:29Z",
+      "closed_at": "2025-05-05T20:29:30Z",
+      "pull_request": {
+        "merged_at": "2025-05-05T20:29:30Z"
+      }
+    },
+    {
+      "number": 260,
+      "title": "closed_TutorTask207: switch to DATA605 Docker template and prune unused files",
+      "html_url": "https://github.com/gpsaggese/tutorials/pull/260",
+      "repository_url": "https://api.github.com/repos/gpsaggese/tutorials",
+      "state": "closed",
+      "draft": false,
+      "created_at": "2025-04-22T23:54:44Z",
+      "closed_at": "2025-04-29T17:34:58Z",
+      "pull_request": {
+        "merged_at": null
+      }
+    },
+    {
+      "number": 77,
+      "title": "Add a missing test",
+      "html_url": "https://github.com/example/project/pull/77",
+      "repository_url": "https://api.github.com/repos/example/project",
+      "state": "open",
+      "draft": true,
+      "created_at": "2026-11-20T10:00:00Z",
+      "closed_at": null,
+      "pull_request": {
+        "merged_at": null
+      }
+    }
+  ]
+}

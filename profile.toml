@@ -274,6 +274,29 @@ domain   = "Data science"
 summary  = "Collects every PDF and slide deck linked from a website"
 uses     = ["data_eng"]
 
+# ── Open source ──────────────────────────────────────────────────────────────
+# Pull requests to other people's projects. scripts/open_source.py asks GitHub
+# every day for every PR I've opened on a repository I don't own and saves the
+# status in data/open_source.json, so new PRs show up and merged ones flip to
+# "merged" by themselves. Nothing here has to change when that happens.
+#
+# Entries under [[open_source.prs]] add a plain-English summary, the issue a PR
+# fixes and a cleaner title, and are the fallback list when GitHub can't be
+# reached. `status` (draft, open or merged) is only used for that fallback.
+
+[open_source]
+# PRs to these repositories are left out (DATA605 class work).
+skip_repos = ["gpsaggese/tutorials"]
+
+[[open_source.prs]]
+repo    = "Lightning-AI/pytorch-lightning"
+number  = 22249
+title   = "Fix save_last=\"link\" losing last.ckpt when the process dies while relinking"
+status  = "open"
+opened  = "2026-11-28"
+issue   = 22179
+summary = "If training was killed while the last.ckpt shortcut was being moved, the next run quietly started from zero. The link is now swapped in one step, so a crash leaves the old one in place."
+
 # ── How I build AI tools ─────────────────────────────────────────────────────
 [[biases]]
 prior    = "Answer from sources"

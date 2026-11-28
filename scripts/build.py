@@ -4,9 +4,9 @@
     python scripts/build.py            # build in the repo this script lives in
     python scripts/build.py --root D   # build somewhere else (used by the tests)
 
-Standard library only. Output is deterministic: the same profile.toml and
-data/notebook.json always produce byte-identical files, so the weekly
-workflow only commits when something actually changed.
+Standard library only. Output is deterministic: the same profile.toml,
+data/notebook.json and data/open_source.json always produce byte-identical
+files, so the scheduled workflow only commits when something actually changed.
 """
 from __future__ import annotations
 
@@ -545,6 +545,86 @@ def render_cards(profile: dict) -> str:
     )
 
 
+# ── Open source: pull requests to other people's projects ───────────────────
+
+# Shown statuses, in display order. A closed, unmerged PR is left out.
+OSS_STATUS = {
+    "merged": ("merged", "8250df"),
+    "open": ("in review", "1a7f37"),
+    "draft": ("draft", "6e7781"),
+}
+
+
+def open_source(profile: dict, fetched: list[dict] | None = None) -> list[dict]:
+    """Merge the status GitHub reported (data/open_source.json) with the notes in profile.toml.
+
+    GitHub wins on status; profile.toml can set a cleaner title, adds the summary
+    and the issue fixed, and is the whole list when nothing has been fetched yet.
+    """
+    handle = profile["identity"]["handle"].lower()
+    cfg = profile.get("open_source", {})
+    skip = {r.lower() for r in cfg.get("skip_repos", [])}
+    notes = cfg.get("prs", [])
+    for n in notes:
+        if n.get("status", "open") not in OSS_STATUS:
+            raise SystemExit(f"open_source {n['repo']}#{n['number']}: unknown status {n['status']!r}")
+    by_key = {(n["repo"].lower(), n["number"]): n for n in notes}
+    rows = {(r["repo"].lower(), r["number"]): dict(r) for r in fetched or []}
+    for key, n in by_key.items():
+        rows.setdefault(key, {"repo": n["repo"], "number": n["number"], "title": n["title"],
+                              "url": f"https://github.com/{n['repo']}/pull/{n['number']}",
+                              "status": n.get("status", "open"), "opened": n.get("opened", ""), "merged": ""})
+    out = []
+    for key, r in rows.items():
+        if r["status"] not in OSS_STATUS or key[0] in skip or key[0].split("/")[0] == handle:
+            continue
+        n = by_key.get(key, {})
+        issue = n.get("issue")
+        out.append({
+            **r,
+            "title": n.get("title") or r["title"],
+            "label": OSS_STATUS[r["status"]][0],
+            "repo_url": f"https://github.com/{r['repo']}",
+            "summary": n.get("summary", ""),
+            "issue": issue or 0,
+            "issue_url": f"https://github.com/{r['repo']}/issues/{issue}" if issue else "",
+        })
+    order = list(OSS_STATUS)
+    out.sort(key=lambda r: (r["repo"].lower(), r["number"]))
+    out.sort(key=lambda r: r["merged"] or r["opened"], reverse=True)
+    out.sort(key=lambda r: order.index(r["status"]))
+    return out
+
+
+def md_cell(s: str) -> str:
+    """Text from GitHub or profile.toml → safe inside a Markdown table cell."""
+    s = escape(" ".join(s.split()), quote=False)
+    return re.sub(r"([\\`*_\[\]|])", r"\\\1", s)
+
+
+def render_open_source(entries: list[dict]) -> str:
+    if not entries:
+        return "_Nothing here yet: my first contributions are on the way._"
+    counts = [(label, sum(e["status"] == key for e in entries)) for key, (label, _) in OSS_STATUS.items()]
+    tally = ", ".join(f"{n} {label}" for label, n in counts if n)
+    rows = ["| Project | Pull request | Status |", "|:--|:--|:--|"]
+    for e in entries:
+        label, colour = OSS_STATUS[e["status"]]
+        status = (f'<img alt="{escape(label)}" '
+                  f'src="https://img.shields.io/badge/{quote(label)}-{colour}?style=flat-square">')
+        details = []
+        if e["summary"]:
+            details.append(md_cell(e["summary"]))
+        if e["issue_url"]:
+            details.append(f"Fixes [#{e['issue']}]({e['issue_url']})")
+        sub = f"<br><sub>{' · '.join(details)}</sub>" if details else ""
+        rows.append(f"| [{md_cell(e['repo'])}]({e['repo_url']}) | [#{e['number']}]({e['url']}) "
+                    f"{md_cell(e['title'])}{sub} | {status} |")
+    n = len(entries)
+    return (f"Pull requests I've made to other people's projects: {n} so far ({tally}). The status is checked "
+            "against GitHub every day.\n\n" + "\n".join(rows))
+
+
 def render_notebook(entries: list[dict], handle: str) -> str:
     if not entries:
         return "_Nothing yet: an update appears the Monday after a week with new public commits._"
@@ -569,7 +649,7 @@ flowchart LR
 ```"""
 
 
-def render_readme(profile: dict, notebook: list[dict]) -> str:
+def render_readme(profile: dict, notebook: list[dict], oss: list[dict] | None = None) -> str:
     ident, links = profile["identity"], profile["links"]
     handle = ident["handle"]
     by_kind = {p["kind"]: p for p in reversed(profile["publications"])}
@@ -631,6 +711,10 @@ search my work.
 
 {render_cards(profile)}
 
+## Open source
+
+{render_open_source(open_source(profile) if oss is None else oss)}
+
 ## What I work with
 
 {picture("attention", "Heatmap of which kinds of tools I use in each area of my work, counted from my projects.")}
@@ -678,8 +762,9 @@ anything it can't match to my real activity.
 ---
 
 <sub>This page is generated from <a href="profile.toml"><code>profile.toml</code></a> by
-<a href="scripts/build.py"><code>scripts/build.py</code></a> and refreshed every Monday by
-<a href=".github/workflows/refresh.yml">GitHub Actions</a>. Charts are drawn in-house, with no third-party stats services.</sub>
+<a href="scripts/build.py"><code>scripts/build.py</code></a> and refreshed by
+<a href=".github/workflows/refresh.yml">GitHub Actions</a>: open source status every day, the rest every Monday. Charts are
+drawn in-house, with no third-party stats services.</sub>
 """
 
 
@@ -719,8 +804,9 @@ def prompt_tokens(handle: str, answer: str) -> list[dict]:
     return out
 
 
-def site_data(profile: dict) -> dict:
+def site_data(profile: dict, oss: list[dict] | None = None) -> dict:
     ident, handle = profile["identity"], profile["identity"]["handle"]
+    oss = open_source(profile) if oss is None else oss
     domains, keys, _, runs = attention_matrix(profile)
     key_ids = [k for k, _ in keys]
     counts = [[0] * len(keys) for _ in domains]
@@ -753,6 +839,10 @@ def site_data(profile: dict) -> dict:
                 "text": " ".join(x for x in (f"{p['name']}.", p["question"], p["method"], p["result"],
                                              "Tags: " + ", ".join(labels[u] for u in p["uses"]) + ".") if x)}
                for p in projects]
+    chunks += [{"source": f"Open source · {e['repo']}#{e['number']}", "url": e["url"],
+                "text": " ".join(x for x in (f"Open-source pull request to {e['repo']}: {e['title']}.", e["summary"],
+                                             f"Status: {e['label']}.") if x)}
+               for e in oss]
     chunks += [{"source": f"Inductive bias · {b['prior']}", "text": f"{b['prior']}. {b['practice']}",
                 "url": repo_url(handle, b["evidence"])} for b in profile["biases"]]
     chunks += [{"source": f"{p['kind']} · {p['title']}", "url": p.get("url", ""),
@@ -772,6 +862,8 @@ def site_data(profile: dict) -> dict:
         "attention": {"domains": domains, "keys": keys, "counts": counts, "runs": runs,
                       "evidence": evidence, "temperature": profile["attention"].get("temperature", 1.0)},
         "projects": sorted(projects, key=lambda p: (not p["featured"], p["id"]), reverse=False),
+        "open_source": [{k: e[k] for k in ("repo", "repo_url", "number", "title", "url", "status", "label",
+                                           "opened", "merged", "summary", "issue", "issue_url")} for e in oss],
         "loss": {"t": [round(t, 4) for t in ts], "raw": [round(v, 4) for v in raw]},
         "checkpoints": [{"when": cp["when"], "date": cp.get("date", ""), "label": cp["label"],
                          "note": cp.get("note", "")} for cp in cps],
@@ -783,6 +875,8 @@ def build(root: Path) -> list[Path]:
     profile = tomllib.loads((root / "profile.toml").read_text(encoding="utf-8"))
     notebook_path = root / "data" / "notebook.json"
     notebook = json.loads(notebook_path.read_text(encoding="utf-8")) if notebook_path.exists() else []
+    oss_path = root / "data" / "open_source.json"  # written by scripts/open_source.py
+    oss = open_source(profile, json.loads(oss_path.read_text(encoding="utf-8")) if oss_path.exists() else None)
 
     assets = root / "assets"
     assets.mkdir(exist_ok=True)
@@ -793,12 +887,12 @@ def build(root: Path) -> list[Path]:
             path.write_text(render(profile, theme), encoding="utf-8")
             written.append(path)
     readme = root / "README.md"
-    readme.write_text(render_readme(profile, notebook), encoding="utf-8")
+    readme.write_text(render_readme(profile, notebook, oss), encoding="utf-8")
     written.append(readme)
     docs = root / "docs"
     docs.mkdir(exist_ok=True)
     data = docs / "profile.json"
-    data.write_text(json.dumps(site_data(profile), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    data.write_text(json.dumps(site_data(profile, oss), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     written.append(data)
     return written
 

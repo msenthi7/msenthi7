@@ -2,7 +2,8 @@ name: Refresh profile
 
 on:
   schedule:
-    - cron: "17 13 * * 1"  # Mondays, 13:17 UTC
+    - cron: "17 13 * * 1"  # Mondays, 13:17 UTC: everything, including the lab notebook
+    - cron: "41 11 * * *"  # every day, 11:41 UTC: open source status only (no lab notebook, no API key used)
   workflow_dispatch:
   push:
     branches: [main]
@@ -28,8 +29,13 @@ jobs:
       - name: Test
         run: python -m unittest discover -s tests -v
 
+      - name: Check open source pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/open_source.py
+
       - name: Write this week's lab-notebook entry
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * 1'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # optional: without it the deterministic writer runs
           GITHUB_TOKEN: ${{ github.token }}
@@ -41,6 +47,8 @@ jobs:
         run: python scripts/build.py
 
       - name: Commit changes
+        env:
+          MESSAGE: "${{ github.event.schedule == '41 11 * * *' && 'Refresh profile: open source status' || 'Refresh profile: lab notebook and figures' }}"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -49,5 +57,5 @@ jobs:
             echo "Nothing changed."
             exit 0
           fi
-          git commit -m "Refresh profile: lab notebook and figures"
+          git commit -m "$MESSAGE"
           git push

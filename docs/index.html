@@ -165,6 +165,17 @@ table.att tbody th small { font-family: var(--mono); color: var(--muted); font-s
 .card .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .card .tags .chip { font-size: 12px; padding: 1px 9px; }
 
+/* 6 · open source */
+.oss { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.pr { padding: 14px 16px; background: var(--bg); }
+.pr header { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.pr header .repo { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.pr header a.title { font-weight: 600; }
+.pr .m { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
+.pill { margin-left: auto; font: 600 12px/1.6 var(--mono); border-radius: 999px; padding: 0 10px; color: var(--on-accent); background: var(--muted); white-space: nowrap; }
+.pill.open { background: var(--green); }
+.pill.merged { background: var(--accent); }
+
 footer { margin: 72px 0 0; border-top: 1px solid var(--border); padding: 20px 0 40px; color: var(--muted); font-size: 13px; }
 #app-error { margin: 24px 0; padding: 14px 16px; }
 
@@ -278,6 +289,14 @@ footer { margin: 72px 0 0; border-top: 1px solid var(--border); padding: 20px 0 
     </div>
     <p class="count" id="count"></p>
     <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="open-source" aria-labelledby="h-oss">
+    <p class="eyebrow">06 · open source</p>
+    <h2 id="h-oss">Open source</h2>
+    <p class="lede" id="oss-lede">Pull requests I've made to other people's projects. The status is checked against
+      GitHub every day, so merged ones update by themselves.</p>
+    <ol class="oss" id="oss"></ol>
   </section>
 </main>
 
@@ -674,6 +693,24 @@ function renderExperiments() {
       "aria-pressed": String(ex.method === u), onclick: () => { ex.method = u; renderExperiments(); } }))))));
 }
 
+/* ── 06 · open source ───────────────────────────────────────────────────── */
+function renderOpenSource() {
+  const prs = DATA.open_source || [];
+  if (!prs.length) {
+    $("#oss").replaceChildren(el("li", { class: "empty", text: "Nothing here yet: my first contributions are on the way." }));
+    return;
+  }
+  $("#oss").replaceChildren(...prs.map(p => el("li", { class: "panel pr" },
+    el("header", {},
+      el("a", { class: "repo", href: p.repo_url, text: p.repo }),
+      el("a", { class: "title", href: p.url, text: `#${p.number} ${p.title}` }),
+      el("span", { class: `pill ${p.status}`, text: p.label })),
+    p.summary ? el("p", { class: "m", text: p.summary }) : null,
+    el("p", { class: "m" },
+      p.issue_url ? ["Fixes ", el("a", { href: p.issue_url, text: `#${p.issue}` }), " · "] : null,
+      p.merged ? `merged ${p.merged}` : `opened ${p.opened}`))));
+}
+
 /* ── boot ───────────────────────────────────────────────────────────────── */
 function initHeader() {
   const { identity: id, links } = DATA;
@@ -698,6 +735,7 @@ fetch("profile.json")
     initAttention();
     initTraining();
     renderExperiments();
+    renderOpenSource();
     generate();
   })
   .catch(err => { $("#app-error").hidden = false; console.error(err); });

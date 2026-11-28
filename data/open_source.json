@@ -1,0 +1,38 @@
+[
+  {
+    "repo": "gpsaggese/tutorials",
+    "number": 260,
+    "title": "closed_TutorTask207: switch to DATA605 Docker template and prune unused files",
+    "url": "https://github.com/gpsaggese/tutorials/pull/260",
+    "status": "closed",
+    "opened": "2025-04-22",
+    "merged": ""
+  },
+  {
+    "repo": "gpsaggese/tutorials",
+    "number": 315,
+    "title": "Initial commit (dummy)",
+    "url": "https://github.com/gpsaggese/tutorials/pull/315",
+    "status": "merged",
+    "opened": "2025-04-29",
+    "merged": "2025-05-05"
+  },
+  {
+    "repo": "gpsaggese/tutorials",
+    "number": 470,
+    "title": "Final git push with docker configurations and Notebook",
+    "url": "https://github.com/gpsaggese/tutorials/pull/470",
+    "status": "closed",
+    "opened": "2025-05-17",
+    "merged": ""
+  },
+  {
+    "repo": "Lightning-AI/pytorch-lightning",
+    "number": 22249,
+    "title": "Fix save_last=\"link\" losing last.ckpt when the process dies while rel…",
+    "url": "https://github.com/Lightning-AI/pytorch-lightning/pull/22249",
+    "status": "open",
+    "opened": "2026-11-28",
+    "merged": ""
+  }
+]
