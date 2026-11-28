@@ -115,6 +115,14 @@ search my work.
 
 </details>
 
+## Open source
+
+Pull requests I've made to other people's projects: 1 so far (1 in review). The status is checked against GitHub every day.
+
+| Project | Pull request | Status |
+|:--|:--|:--|
+| [Lightning-AI/pytorch-lightning](https://github.com/Lightning-AI/pytorch-lightning) | [#22249](https://github.com/Lightning-AI/pytorch-lightning/pull/22249) Fix save\_last="link" losing last.ckpt when the process dies while relinking<br><sub>If training was killed while the last.ckpt shortcut was being moved, the next run quietly started from zero. The link is now swapped in one step, so a crash leaves the old one in place. · Fixes [#22179](https://github.com/Lightning-AI/pytorch-lightning/issues/22179)</sub> | <img alt="in review" src="https://img.shields.io/badge/in%20review-1a7f37?style=flat-square"> |
+
 ## What I work with
 
 <picture>
@@ -234,5 +242,6 @@ flowchart LR
 ---
 
 <sub>This page is generated from <a href="profile.toml"><code>profile.toml</code></a> by
-<a href="scripts/build.py"><code>scripts/build.py</code></a> and refreshed every Monday by
-<a href=".github/workflows/refresh.yml">GitHub Actions</a>. Charts are drawn in-house, with no third-party stats services.</sub>
+<a href="scripts/build.py"><code>scripts/build.py</code></a> and refreshed by
+<a href=".github/workflows/refresh.yml">GitHub Actions</a>: open source status every day, the rest every Monday. Charts are
+drawn in-house, with no third-party stats services.</sub>
