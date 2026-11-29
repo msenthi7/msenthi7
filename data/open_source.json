@@ -34,5 +34,14 @@
     "status": "open",
     "opened": "2026-11-28",
     "merged": ""
+  },
+  {
+    "repo": "pola-rs/polars",
+    "number": 31195,
+    "title": "fix(python): Read naive datetimes as UTC in `pl.lit` for time-zone-aware dtypes",
+    "url": "https://github.com/pola-rs/polars/pull/31195",
+    "status": "open",
+    "opened": "2026-11-29",
+    "merged": ""
   }
 ]

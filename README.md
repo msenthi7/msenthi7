@@ -117,10 +117,11 @@ search my work.
 
 ## Open source
 
-Pull requests I've made to other people's projects: 1 so far (1 in review). The status is checked against GitHub every day.
+Pull requests I've made to other people's projects: 2 so far (2 in review). The status is checked against GitHub every day.
 
 | Project | Pull request | Status |
 |:--|:--|:--|
+| [pola-rs/polars](https://github.com/pola-rs/polars) | [#31195](https://github.com/pola-rs/polars/pull/31195) fix(python): Read naive datetimes as UTC in \`pl.lit\` for time-zone-aware dtypes | <img alt="in review" src="https://img.shields.io/badge/in%20review-1a7f37?style=flat-square"> |
 | [Lightning-AI/pytorch-lightning](https://github.com/Lightning-AI/pytorch-lightning) | [#22249](https://github.com/Lightning-AI/pytorch-lightning/pull/22249) Fix save\_last="link" losing last.ckpt when the process dies while relinking<br><sub>If training was killed while the last.ckpt shortcut was being moved, the next run quietly started from zero. The link is now swapped in one step, so a crash leaves the old one in place. · Fixes [#22179](https://github.com/Lightning-AI/pytorch-lightning/issues/22179)</sub> | <img alt="in review" src="https://img.shields.io/badge/in%20review-1a7f37?style=flat-square"> |
 
 ## What I work with
