@@ -29,7 +29,7 @@
   {
     "repo": "Lightning-AI/pytorch-lightning",
     "number": 22249,
-    "title": "Fix save_last=\"link\" losing last.ckpt when the process dies while rel…",
+    "title": "Fix `save_last=\"link\"` losing `last.ckpt` on a crash or power loss",
     "url": "https://github.com/Lightning-AI/pytorch-lightning/pull/22249",
     "status": "open",
     "opened": "2026-11-28",
@@ -40,7 +40,7 @@
     "number": 31195,
     "title": "fix(python): Read naive datetimes as UTC in `pl.lit` for time-zone-aware dtypes",
     "url": "https://github.com/pola-rs/polars/pull/31195",
-    "status": "open",
+    "status": "closed",
     "opened": "2026-11-29",
     "merged": ""
   }
